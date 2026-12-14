@@ -59,18 +59,21 @@ extension TerminalWorkspace {
 
     /// Un onglet par dossier dans la fenêtre au premier plan. Sans fenêtre, dans la première qui
     /// s'ouvre : neuve, son terminal part du premier dossier plutôt que d'avoir un onglet vide à
-    /// côté ; rouverte par la session au lancement, elle reçoit un onglet pour chacun.
-    static func openTabs(in folders: [String]) {
+    /// côté ; rouverte par la session au lancement, elle reçoit un onglet pour chacun, qui remplace
+    /// son onglet s'il est seul et vierge. `atLaunch` : reçus avant `applicationDidFinishLaunching`.
+    static func openTabs(in folders: [String], atLaunch: Bool = false) {
         guard let first = folders.first else { return }
         let claimsNewWindow = all.isEmpty && folderForNewWindow == nil
         if claimsNewWindow { folderForNewWindow = first }
         let action = { (workspace: TerminalWorkspace) in
             let tookFirst = claimsNewWindow && folderForNewWindow == nil
             if claimsNewWindow { folderForNewWindow = nil }
+            let blank = atLaunch && !tookFirst ? workspace.loneBlankTab : nil
             workspace.showingTerminals { workspace in
                 for folder in tookFirst ? Array(folders.dropFirst()) : folders {
                     workspace.newTab(in: folder)
                 }
+                if let blank { workspace.removeTab(blank) }
             }
         }
         if all.contains(where: { $0.window != nil }) { return withFront(action) }

@@ -5,6 +5,7 @@ import UserNotifications
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var terminationSignal: DispatchSourceSignal?
     private var isConfirmingQuit = false
+    private var didFinishLaunching = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Toujours sombre : un terminal clair sous du verre se lit mal. Posé avant les fenêtres,
@@ -31,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// session et les réglages s'enregistrent quand même, sans demander pour les commandes en
     /// cours. Sinon les tout derniers changements seraient perdus.
     func applicationDidFinishLaunching(_ notification: Notification) {
+        didFinishLaunching = true
         signal(SIGTERM, SIG_IGN)
         let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
         source.setEventHandler {
@@ -48,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Un dossier glissé sur l'icône du Dock, ou `open -a Brume <dossier>`. Lancé ainsi, Brume
     /// n'ouvre aucune fenêtre de lui-même : `openTabs` s'en charge.
     func application(_ application: NSApplication, open urls: [URL]) {
-        TerminalWorkspace.openTabs(in: OpenedFolders.paths(for: urls))
+        TerminalWorkspace.openTabs(in: OpenedFolders.paths(for: urls), atLaunch: !didFinishLaunching)
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

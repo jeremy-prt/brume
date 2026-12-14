@@ -22,6 +22,7 @@ bash scripts/make-dmg.sh             # .build/Brume.dmg, fond dans Resources/dmg
 - Vérifier un rendu : `bash scripts/capture.sh` capture la seule fenêtre Brume, puis lire l'image. Pas de capture plein écran. Elle ne montre pas le bureau flouté du style Verre : pour le voir, `screencapture -R` sur les bornes de la fenêtre.
 - Vérifier une page des réglages : lancer l'app avec `--args -BrumeSettings welcome` (`general`, `appearance`), plus `-BrumePreview YES` pour l'aperçu de la page Accueil.
 - Une copie du `.app` lancée par `open -n --env CFFIXED_USER_HOME=<dossier>` prend session et réglages dans `<dossier>/Library/Application Support/Brume/`, sans toucher à ceux du Brume ouvert. Les défauts de l'app (préférences de Sparkle, `AppleLanguages`), eux, restent partagés. Avec `open -g`, aucune fenêtre ne s'ouvre ; `screencapture -l` échoue si la fenêtre est sur un autre bureau.
+- Lire les `NSLog` d'une copie : `open -n --stderr <fichier> ...`, `log show` ne les rend pas.
 - Le premier lancement après un build prend plus de 5 s (macOS vérifie le binaire) : attendre avant de conclure qu'une copie n'ouvre pas de fenêtre.
 - Sans clic, sur une copie : `--env ZDOTDIR=<dossier>` dont le `.zshrc` fait `exec sleep 300` simule une commande en cours ; `NSRunningApplication(processIdentifier:)` `.hide()` / `.terminate()` (JXA) masque ou quitte cette copie seule.
 - Un `.zshrc` qui charge déjà des greffons brew masque ceux embarqués : pour tester ceux de Brume, lancer `open --env ZDOTDIR=<dossier vide> /Applications/Brume.app`.

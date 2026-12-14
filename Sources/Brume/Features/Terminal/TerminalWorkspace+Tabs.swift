@@ -192,7 +192,22 @@ extension TerminalWorkspace {
         CloseConfirmation.tabs.ask(in: window) { [weak self] in tabs.forEach { self?.removeTab($0) } }
     }
 
-    private func removeTab(_ tab: UUID) {
+    /// Le seul onglet d'une fenêtre que la session vient de rouvrir, quand il n'a ni split ni nom et
+    /// part du dossier personnel : rien à perdre à le fermer. Pas de test de commande en cours : la
+    /// session n'en relance aucune, et un shell qui n'a pas encore affiché son invite passe pour occupé.
+    var loneBlankTab: UUID? {
+        guard layout.tabs.count == 1, let tab = layout.tabs.first, labels.tabs[tab] == nil else { return nil }
+        let panes = layout.panes(of: tab)
+        guard panes.count == 1, let pane = panes.first, labels.panes[pane] == nil,
+              let state = states[pane] else { return nil }
+        let folder = state.workingDirectory ?? state.configuration.workingDirectory
+        // Le compte, pas `URL.homeDirectory` que `CFFIXED_USER_HOME` détourne.
+        guard let home = getpwuid(getuid())?.pointee.pw_dir.map({ String(cString: $0) }),
+              folder.map({ URL(filePath: $0).standardizedFileURL == URL(filePath: home).standardizedFileURL }) ?? true else { return nil }
+        return tab
+    }
+
+    func removeTab(_ tab: UUID) {
         let panes = layout.panes(of: tab)
         guard let remaining = layout.removingTab(tab) else {
             window?.close()

@@ -2,6 +2,11 @@
 
 What changes in each version of Brume. The newest version comes first.
 
+## 0.1.1 - 2026-12-14
+
+### Fixed
+- Opening a folder in Brume while it is closed (`open -a Brume <folder>`, an app or a script) no longer leaves an empty tab next to it: when the restored window only has one untouched tab in your home folder, the folder's tab replaces it.
+
 ## 0.1.0 - 2026-10-11
 
 ### Added
